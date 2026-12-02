@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: shipping-fuel-live
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: DEEPSEEK_MODEL
+        value: deepseek-chat
+      - key: DEEPSEEK_BASE_URL
+        value: https://api.deepseek.com
+      - key: SHARE_KEY
+        value: SFD-YZFM5K
