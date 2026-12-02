@@ -1,0 +1,13 @@
+{
+  "name": "shipping-fuel-live-render",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone Render deployment for the shipping fuel 9-expert live evaluation page.",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
