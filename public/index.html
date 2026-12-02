@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>九位专家实时评估 · 航运燃料决策台</title>
+<style>
+:root{--bg:#07111f;--panel:#0d1b2e;--panel2:#11243b;--line:rgba(148,184,226,.18);--text:#e8f1fb;--muted:#8ea9c6;--brand:#49b6ff;--teal:#2dd4bf;--amber:#f5b84b;--red:#f87171;--green:#34d399}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1100px 650px at 12% -10%,#123250 0,transparent 55%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 20px 60px}
+.hero{border:1px solid var(--line);border-radius:20px;padding:26px 26px 22px;background:linear-gradient(135deg,rgba(33,92,140,.55),rgba(9,29,50,.9) 52%,rgba(11,46,61,.7))}
+.kicker{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--brand);font-weight:700}
+h1{font-size:30px;line-height:1.15;margin:7px 0 8px;letter-spacing:-.02em}.hero p{margin:0;color:var(--muted);font-size:13px;max-width:860px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.badge{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:11px;background:rgba(13,27,46,.65);color:#cfe7ff}.badge b{color:var(--brand)}
+.panel{margin-top:16px;border:1px solid var(--line);border-radius:16px;background:rgba(13,27,46,.82);padding:16px}
+.chatbox{margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(9,21,36,.72)}
+.chat-head{font-size:10px;color:var(--brand);letter-spacing:.08em;font-weight:700;margin-bottom:7px}
+.chat-row{display:flex;gap:8px;align-items:flex-end}
+.chat-row textarea{flex:1;min-height:46px;max-height:120px;resize:vertical;border:1px solid var(--line);border-radius:12px;background:#091526;color:var(--text);padding:11px 12px;font:inherit;font-size:12px;line-height:1.5}
+.chat-row textarea:focus{outline:1px solid var(--brand);border-color:var(--brand)}
+.chat-send{width:42px;height:42px;border-radius:50%;border:0;background:linear-gradient(135deg,#1c7fbf,#2dd4bf);color:#04121d;font-size:20px;font-weight:800;cursor:pointer;flex:0 0 auto}
+.chat-send:disabled{opacity:.45;cursor:not-allowed}
+.chat-hint{margin-top:6px;font-size:9.5px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chat-chip{border:1px solid var(--line);border-radius:999px;padding:3px 8px;background:rgba(13,27,46,.8);color:#cfe7ff;font-size:9.5px;cursor:pointer}
+.chat-chip:hover{border-color:var(--brand)}
+.chat-state{font-size:9.5px;color:var(--green);min-height:14px;margin-top:4px}
+.inputs{display:grid;grid-template-columns:1.1fr 1.4fr .8fr .8fr;gap:8px;margin-bottom:12px}
+.inputs > label:first-child{grid-column:1 / -1}
+.inputs .fuel-group{display:flex;flex-direction:row;flex-wrap:wrap;gap:5px;margin-top:5px}
+.inputs .fuel-opt{display:inline-flex;flex-direction:row;align-items:center;width:auto;flex:0 0 auto;border:1px solid var(--line);border-radius:7px;background:#091526;color:#cfe7ff;padding:5px 7px;font-size:10px;cursor:pointer;user-select:none}
+.inputs .fuel-opt:has(input:checked){border-color:var(--brand);background:rgba(45,212,191,.12);color:#d9fff9}
+.inputs .fuel-opt input{accent-color:#2dd4bf;margin:0}
+.inputs label{display:flex;flex-direction:column;gap:4px;font-size:10px;color:var(--muted)}
+.inputs select,.inputs input{border:1px solid var(--line);border-radius:8px;background:#091526;color:var(--text);padding:7px 9px;font:inherit;font-size:11px;width:100%}
+.inputs select:focus,.inputs input:focus{outline:1px solid var(--brand);border-color:var(--brand)}
+.status{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:11px;color:var(--muted)}.dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}.dot.run{background:var(--brand);box-shadow:0 0 0 4px rgba(73,182,255,.15);animation:pulse 1.2s infinite}.dot.done{background:var(--green)}.dot.err{background:var(--red)}@keyframes pulse{50%{opacity:.45}}
+button{border:1px solid var(--line);border-radius:9px;padding:8px 12px;background:var(--panel2);color:#eaf7ff;font:inherit;font-size:12px;cursor:pointer}button:hover{border-color:var(--brand)}button.primary{background:linear-gradient(135deg,#1c7fbf,#2dd4bf);border:0;color:#04121d;font-weight:750}button:disabled{opacity:.45;cursor:not-allowed}
+input{border:1px solid var(--line);border-radius:8px;background:#091526;color:var(--text);padding:8px 10px;font:inherit;font-size:12px;min-width:180px}
+.meta{margin-top:10px;font-size:11px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}.meta b{color:#d8ecff;font-family:ui-monospace,monospace}
+h2{font-size:16px;margin:24px 0 10px}.sub{font-size:11px;color:var(--muted);margin:-6px 0 10px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.card{border:1px solid var(--line);border-radius:12px;background:rgba(9,21,36,.9);padding:12px}.card .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.card .role{font-size:10px;color:var(--muted)}.card .name{font-size:12px;font-weight:750;margin-top:2px}.tag{font-size:9px;padding:2px 6px;border-radius:999px;background:rgba(73,182,255,.12);color:#bfe8ff;border:1px solid rgba(73,182,255,.25);white-space:nowrap}.tag.bearish{background:rgba(248,113,113,.12);color:#ffc4c4;border-color:rgba(248,113,113,.3)}.tag.neutral{background:rgba(245,184,75,.12);color:#ffe1a8;border-color:rgba(245,184,75,.3)}
+.num{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0;font-family:ui-monospace,monospace;font-size:10px;color:var(--muted)}.num b{display:block;font-size:14px;color:#eaf7ff}.thesis{font-size:10.5px;color:#c8dcef;line-height:1.55;margin:6px 0 0;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}.small{font-size:9.5px;color:var(--muted);margin-top:6px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:rgba(9,21,36,.9)}table{border-collapse:collapse;width:100%;min-width:640px;font-size:11px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{background:#0b1b2d;color:#9fc2e3;font-size:10px;position:sticky;top:0}th:first-child,td:first-child{text-align:left}td:first-child{font-family:ui-monospace,monospace;color:#c8e2fa}.base{color:#8ff0d3;font-weight:700}
+.note{margin-top:18px;font-size:10px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}.note a{color:var(--brand)}
+.errbox{border:1px solid rgba(248,113,113,.35);background:rgba(248,113,113,.08);border-radius:10px;padding:10px 12px;color:#ffc4c4;font-size:11px;margin-top:10px;display:none}
+@media(max-width:900px){.cards{grid-template-columns:1fr 1fr}}@media(max-width:620px){.wrap{padding:14px 10px 40px}.hero{padding:20px 16px}h1{font-size:23px}.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="kicker">LIVE 9-EXPERT EVALUATION · PUBLIC RUN</div>
+    <h1>九位专家实时评估</h1>
+    <p>点击开始后，会真正调用当前 Harness 的 9 位 LLM 专家，分别从船舶、港口、市场视角评估燃料价格、EUA 碳价与每 TEU 收益，并返回所选起始–终止年份的年度锚点与三档区间。每次运行使用新的随机种子。</p>
+    <div class="row" style="margin-top:12px">
+      <span class="badge"><b>9</b> 专家</span>
+      <span class="badge"><b>3</b> 条链</span>
+      <span class="badge"><b id="monthsBadge">120</b> 个月</span>
+      <span class="badge">按次运行 · 约 2–4 分钟</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="chatbox">
+      <div class="chat-head">直接用一句话描述你要评估的标的</div>
+      <div class="chat-row">
+        <textarea id="chatInput" rows="1" placeholder="例如：评估电质甲醇，上海–洛杉矶航线"></textarea>
+        <button id="chatSend" class="chat-send" type="button" aria-label="开始评估">↑</button>
+      </div>
+      <div class="chat-hint">
+        <span>支持识别：燃料、航线</span>
+        <button class="chat-chip" type="button" data-example="评估电质甲醇，上海–洛杉矶航线">电质甲醇 · 上海–洛杉矶</button>
+        <button class="chat-chip" type="button" data-example="评估 VLSFO，上海–鹿特丹航线">VLSFO · 上海–鹿特丹</button>
+        <button class="chat-chip" type="button" data-example="评估灰色 LNG，上海–热那亚航线">灰色 LNG · 上海–热那亚</button>
+      </div>
+      <div class="chat-state" id="chatState"></div>
+    </div>
+    <div class="inputs">
+      <label>燃料 <span style="font-weight:400;color:var(--muted)">可多选 · 单次最多 4 种</span>
+        <div class="fuel-group" id="fuelGroup"></div>
+      </label>
+      <label>航线<input id="routeInput" list="routeList" value="上海–鹿特丹" placeholder="例如 上海–洛杉矶"></label>
+      <label>起始年份<input id="startYearInput" type="number" value="2027" min="2020" max="2050" step="1"></label>
+      <label>终止年份<input id="endYearInput" type="number" value="2036" min="2021" max="2050" step="1"></label>
+      <datalist id="routeList">
+        <option value="上海–鹿特丹"></option>
+        <option value="上海–洛杉矶"></option>
+        <option value="上海–长滩"></option>
+        <option value="上海–纽约"></option>
+        <option value="上海–热那亚"></option>
+        <option value="上海–汉堡"></option>
+        <option value="上海–安特卫普"></option>
+        <option value="上海–巴塞罗那"></option>
+        <option value="上海–杰贝阿里"></option>
+        <option value="上海–迪拜"></option>
+        <option value="上海–新加坡"></option>
+        <option value="上海–釜山"></option>
+        <option value="上海–东京"></option>
+        <option value="上海–悉尼"></option>
+        <option value="上海–桑托斯"></option>
+        <option value="上海–德班"></option>
+        <option value="新加坡–鹿特丹"></option>
+        <option value="宁波–洛杉矶"></option>
+        <option value="宁波–鹿特丹"></option>
+        <option value="深圳–鹿特丹"></option>
+        <option value="深圳–洛杉矶"></option>
+        <option value="青岛–洛杉矶"></option>
+        <option value="青岛–鹿特丹"></option>
+        <option value="天津–鹿特丹"></option>
+        <option value="巴生港–鹿特丹"></option>
+        <option value="新加坡–纽约"></option>
+        <option value="上海–温哥华"></option>
+        <option value="上海–西雅图"></option>
+        <option value="上海–奥克兰"></option>
+        <option value="上海–墨尔本"></option>
+      </datalist>
+    </div>
+    <div class="status">
+      <div class="row">
+        <span class="pill"><span class="dot" id="dot"></span><span id="state">尚未运行</span></span>
+        <span class="pill">seed <b id="seed">—</b></span>
+        <span class="pill">已用 <b id="elapsed">0s</b></span>
+      </div>
+      <div class="row">
+        <span class="pill">基准 / 悲观 / 乐观同时输出</span>
+        <button class="primary" id="start">开始实时评估</button>
+        <button id="download" disabled>导出 JSON</button>
+        <button id="exportTable" disabled>导出表格 CSV</button>
+        <button id="copy" disabled>复制结果链接</button>
+      </div>
+    </div>
+    <div class="errbox" id="errbox"></div>
+    <div class="meta">
+      <span>访问码：<b id="keyLabel">—</b></span>
+      <span>状态：<b id="detail">等待开始</b></span>
+      <span>输出：年度锚点 + 三档区间 + 专家观点</span>
+    </div>
+  </div>
+
+  <div id="output" style="display:none">
+    <h2>01 / 三链共识</h2>
+    <div class="sub">同一分支三位专家均值；单位：燃料 $/t、碳价 €/t、箱运 $/TEU。</div>
+    <div class="table-wrap"><table id="consensus"></table></div>
+
+    <h2>02 / 九位专家年度表</h2>
+    <div class="sub">每位专家同时给出起始年与终止年的基准、悲观、乐观值；全部为所选年份的实际锚点。</div>
+    <div class="table-wrap"><table id="expertTable"></table></div>
+
+    <h2>03 / 九位专家观点</h2>
+    <div class="sub">每张卡显示所选起始/终止年份的基本值、三档区间与核心判断。</div>
+    <div class="cards" id="cards"></div>
+
+    <h2>04 / 历史基准</h2>
+    <div class="sub">运行时 Host 端先检索的历史数据；与当前现货可能不同口径。</div>
+    <div class="cards" id="baseline"></div>
+  </div>
+
+  <div class="note">
+    这是可运行的公网版本，实际调用本地 Harness 的 subagent 服务；需要本机 Harness 与隧道保持运行。访问码用于限制随意触发。也可以查看 <a href="/static/index.html">完整静态报表</a>。
+  </div>
+</div>
+<script>
+const params = new URLSearchParams(location.search);
+let key = params.get('key') || sessionStorage.getItem('sf_key') || '';
+if (key) sessionStorage.setItem('sf_key', key);
+const $ = (id) => document.getElementById(id);
+let runId = params.get('run') || '', timer = null, lastData = null, lastConfig = null;
+const stateText = { idle: '尚未运行', running: '运行中', done: '已完成', error: '失败' };
+const stMap = { bullish: '看多', neutral: '中性', bearish: '偏空' };
+const co2StanceMap = { bullish: '高碳价', neutral: '中性', bearish: '低碳价' };
+const branchName = { fuel: 'VLSFO 价格', co2: 'EUA 碳价', container: '每 TEU 收益' };
+const branchUnit = { fuel: '$/t', co2: '€/t', container: '$/TEU' };
+const FUEL_NAMES = { F1: 'VLSFO', F2: 'MGO', F3: 'HFO/HSFO', F4: '灰色甲醇', F5: '电质甲醇', F6: '生物质甲醇', F7: '灰色 LNG', F8: '电质 LNG', F9: '生物质 LNG', F10: '灰色氨', F11: '蓝氨', F12: '绿氨', F13: '生物柴油 B30', F14: 'LPG', F15: '灰色氢', F16: '绿色氢' };
+$('fuelGroup').innerHTML = Object.entries(FUEL_NAMES).map(([id, name]) => `<label class="fuel-opt"><input type="checkbox" class="fuel-check" value="${id}" ${id === 'F1' ? 'checked' : ''}>${name}</label>`).join('');
+function selectedFuelIds() {
+  return [...document.querySelectorAll('.fuel-check:checked')].map((input) => input.value);
+}
+function setFuelSelection(ids) {
+  const wanted = new Set(ids);
+  document.querySelectorAll('.fuel-check').forEach((input) => { input.checked = wanted.has(input.value); });
+}
+const roleName = { ship: '船舶专家', port: '港口专家', market: '市场专家' };
+const num = (v, d = 1) => Number(v).toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: 0 });
+const setState = (s) => { $('state').textContent = stateText[s] || s; $('dot').className = 'dot ' + (s === 'running' ? 'run' : s === 'done' ? 'done' : s === 'error' ? 'err' : ''); };
+const showError = (message) => { const el = $('errbox'); el.textContent = message; el.style.display = 'block'; };
+const clearError = () => { $('errbox').style.display = 'none'; };
+
+function authQuery() { return 'key=' + encodeURIComponent(key); }
+async function api(path, options) {
+  const res = await fetch(path, options);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || data.error || ('HTTP ' + res.status));
+  return data;
+}
+
+async function start() {
+  if (!key) { showError('缺少访问码，请使用带 ?key=... 的完整链接打开。'); return; }
+  clearError(); $('start').disabled = true; $('download').disabled = true; $('exportTable').disabled = true; $('output').style.display = 'none'; lastData = null;
+  setState('running'); $('detail').textContent = '正在启动 9 位专家…';
+  try {
+    const fuelIds = selectedFuelIds();
+    if (!fuelIds.length) { showError('请至少选择一种燃料。'); $('start').disabled = false; return; }
+    const route = $('routeInput').value.trim() || '上海–鹿特丹';
+    const startYear = parseInt($('startYearInput').value, 10) || 2027;
+    const endYear = parseInt($('endYearInput').value, 10) || 2036;
+    const query = new URLSearchParams({
+      key,
+      route,
+      startYear: String(startYear),
+      endYear: String(Math.max(startYear, endYear)),
+    });
+    if (fuelIds.length === 1) query.set('fuelKey', fuelIds[0]);
+    else query.set('fuelKeys', fuelIds.join(','));
+    const data = await api('/api/start?' + query.toString());
+    runId = data.id; lastConfig = data.config || null; $('seed').textContent = (data.seed || '').slice(0, 8); $('elapsed').textContent = '0s';
+    history.replaceState(null, '', '?key=' + encodeURIComponent(key) + '&run=' + encodeURIComponent(runId));
+    $('detail').textContent = `已启动，等待 ${data.experts || fuelIds.length * 3 + 6} 位专家返回…`;
+    poll();
+  } catch (error) {
+    setState('error'); $('start').disabled = false; $('detail').textContent = '启动失败'; showError(error.message);
+  }
+}
+
+function applyChat() {
+  const text = $('chatInput').value.trim();
+  if (!text) { $('chatState').textContent = '先输入一句话，或直接用下面的高级参数。'; return; }
+  const lower = text.toLowerCase();
+  const fuelMap = [
+    ['F12', /绿氨|电制氨|e-?氨/],
+    ['F11', /蓝氨/],
+    ['F10', /灰色氨|灰氨|常规氨/],
+    ['F16', /绿色氢|绿氢|电制氢/],
+    ['F15', /灰色氢|灰氢/],
+    ['F13', /生物柴油|b30|生物燃料/],
+    ['F14', /lpg|液化石油气/],
+    ['F5', /电质甲醇|电制甲醇|e-?甲醇|绿醇/],
+    ['F6', /生物质甲醇|生物甲醇|bio-?甲醇/],
+    ['F4', /灰色甲醇|灰醇|常规甲醇/],
+    ['F1', /vlsfo|低硫|0\.5%|合规低硫/],
+    ['F2', /mgo|柴油|馏分油/],
+    ['F3', /hsfo|hfo|高硫|燃料油/],
+    ['F8', /电质\s*lng|电制\s*lng|e-?lng/],
+    ['F9', /生物质\s*lng|生物\s*lng|bio-?lng/],
+    ['F7', /灰色\s*lng|灰\s*lng|lng/],
+  ];
+  const fuel = fuelMap.find(([, re]) => re.test(lower));
+  if (fuel) setFuelSelection([fuel[0]]);
+  const knownRoutes = [...document.querySelectorAll('#routeList option')].map((option) => option.value);
+  let route = knownRoutes.find((item) => text.includes(item.replace('–', '-')) || text.includes(item));
+  if (!route) {
+    const match = text.match(/([\u4e00-\u9fa5]{2,8})\s*[–\-—~至]\s*([\u4e00-\u9fa5]{2,8})/);
+    if (match) route = `${match[1]}–${match[2]}`;
+  }
+  if (route) $('routeInput').value = route;
+  const yearRange = text.match(/(20\d{2})\s*(?:到|至|[-–—])\s*(20\d{2})/);
+  if (yearRange) {
+    $('startYearInput').value = yearRange[1];
+    $('endYearInput').value = yearRange[2];
+  }
+  const fuelName = FUEL_NAMES[fuel?.[0] || selectedFuelIds()[0]] || 'VLSFO';
+  const finalRoute = $('routeInput').value.trim() || '上海–鹿特丹';
+  $('chatState').textContent = `已识别：${fuelName} · ${finalRoute} · ${$('startYearInput').value}–${$('endYearInput').value}`;
+  start();
+}
+
+async function poll() {
+  if (!runId) return;
+  try {
+    const data = await api('/api/status?' + authQuery() + '&id=' + encodeURIComponent(runId));
+    if (data.seed) $('seed').textContent = String(data.seed).slice(0, 8);
+    if (data.elapsedMs) $('elapsed').textContent = Math.round(data.elapsedMs / 1000) + 's';
+    if (data.status === 'running') {
+      const sec = Math.round((data.elapsedMs || 0) / 1000);
+      $('elapsed').textContent = sec + 's'; $('detail').textContent = '9 位专家评估中…';
+      timer = setTimeout(poll, 2500);
+      return;
+    }
+    if (data.status === 'done' || data.status === 'completed') {
+      lastData = data; lastConfig = data.config || lastConfig; setState('done'); $('start').disabled = false; $('download').disabled = false; $('exportTable').disabled = false; $('copy').disabled = false;
+      if (lastConfig) {
+        const ids = lastConfig.fuelIds || (lastConfig.fuelId ? [lastConfig.fuelId] : []);
+        if (ids.length) setFuelSelection(ids);
+        if (lastConfig.route) $('routeInput').value = lastConfig.route;
+        if (lastConfig.startYear) $('startYearInput').value = lastConfig.startYear;
+        if (lastConfig.endYear) $('endYearInput').value = lastConfig.endYear;
+      }
+      history.replaceState(null, '', '?key=' + encodeURIComponent(key) + '&run=' + encodeURIComponent(runId));
+      $('detail').textContent = `完成：${(data.result?.results || []).length} 位专家`; $('output').style.display = 'block';
+      render(data); return;
+    }
+    setState('error'); $('start').disabled = false; $('detail').textContent = '评估失败'; showError((data.result && data.result.error) || data.error || '未知错误');
+  } catch (error) {
+    setState('error'); $('start').disabled = false; $('detail').textContent = '轮询失败'; showError(error.message);
+  }
+}
+
+function fuelLabel(result) {
+  return `${FUEL_NAMES[result?.fuelId] || 'VLSFO'} 价格`;
+}
+function consensus(data) {
+  const startYear = Number(lastConfig?.startYear) || parseInt($('startYearInput').value, 10) || 2027;
+  const endYear = Number(lastConfig?.endYear) || parseInt($('endYearInput').value, 10) || 2036;
+  const last = Math.max(0, endYear - startYear);
+  const results = (data.result && data.result.results) || [];
+  const rows = [];
+  const fuels = [...new Set(results.filter((r) => r.branch === 'fuel').map((r) => r.fuelId || 'F1'))];
+  for (const fuelId of fuels) {
+    const experts = results.filter((r) => r.branch === 'fuel' && (r.fuelId || 'F1') === fuelId);
+    const avg = (mode, idx) => experts.reduce((sum, e) => sum + Number(e.annual?.[mode]?.[idx] || 0), 0) / experts.length;
+    rows.push({ branch: 'fuel', label: `${FUEL_NAMES[fuelId] || fuelId} 价格`, n: experts.length, startBase: avg('base', 0), endBase: avg('base', last), startLow: avg('bear', 0), startHigh: avg('bull', 0) });
+  }
+  for (const branch of ['co2', 'container']) {
+    const experts = results.filter((r) => r && r.branch === branch);
+    if (!experts.length) continue;
+    const avg = (mode, idx) => experts.reduce((sum, e) => sum + Number(e.annual?.[mode]?.[idx] || 0), 0) / experts.length;
+    rows.push({ branch, label: branch === 'container' ? `${lastConfig?.route || $('routeInput').value.trim() || '上海–鹿特丹'} $/TEU` : 'EUA 碳价', n: experts.length, startBase: avg('base', 0), endBase: avg('base', last), startLow: avg('bear', 0), startHigh: avg('bull', 0) });
+  }
+  return rows;
+}
+
+function render(data) {
+  const startYear = Number(lastConfig?.startYear) || parseInt($('startYearInput').value, 10) || 2027;
+  const endYear = Number(lastConfig?.endYear) || parseInt($('endYearInput').value, 10) || 2036;
+  const last = Math.max(0, endYear - startYear);
+  $('monthsBadge').textContent = (last + 1) * 12;
+  const rows = consensus(data);
+  branchName.fuel = '燃料价格';
+  const routeLabel = lastConfig?.route || $('routeInput').value.trim() || '上海–鹿特丹';
+  $('consensus').innerHTML = `<thead><tr><th>链</th><th>专家数</th><th>${startYear} 基本</th><th>${endYear} 基本</th><th>${startYear} 区间</th></tr></thead><tbody>` +
+    rows.map((r) => `<tr><td>${r.label}</td><td>${r.n}</td><td class="base">${num(r.startBase)} ${branchUnit[r.branch]}</td><td class="base">${num(r.endBase)} ${branchUnit[r.branch]}</td><td>${num(r.startLow)}–${num(r.startHigh)}</td></tr>`).join('') + '</tbody>';
+
+  const results = (data.result && data.result.results) || [];
+  $('expertTable').innerHTML = `<thead><tr><th>链 / 专家</th><th>${startYear} 基准</th><th>${startYear} 悲观</th><th>${startYear} 乐观</th><th>${endYear} 基准</th><th>${endYear} 悲观</th><th>${endYear} 乐观</th></tr></thead><tbody>` +
+    results.map((r) => {
+      const a = r.annual || {}; const b = a.base || []; const lo = a.bear || []; const hi = a.bull || [];
+      const label = `${r.branch === 'fuel' ? fuelLabel(r) : (branchName[r.branch] || r.branch)} · ${roleName[r.role] || r.role}`;
+      return `<tr><td>${label}</td><td class="base">${num(b[0])} ${branchUnit[r.branch]}</td><td>${num(lo[0])}</td><td>${num(hi[0])}</td><td class="base">${num(b[last])} ${branchUnit[r.branch]}</td><td>${num(lo[last])}</td><td>${num(hi[last])}</td></tr>`;
+    }).join('') + '</tbody>';
+  $('cards').innerHTML = results.map((r) => {
+    const a = r.annual || {}; const b = (a.base || []); const lo = (a.bear || []); const hi = (a.bull || []);
+    return `<div class="card"><div class="top"><div><div class="role">${r.branch === 'fuel' ? fuelLabel(r) : (branchName[r.branch] || r.branch)} · ${roleName[r.role] || r.role}</div><div class="name">${r.role === 'ship' ? '船舶视角' : r.role === 'port' ? '港口视角' : '市场视角'}</div></div><span class="tag ${r.stance || ''}">${r.branch === 'co2' ? (co2StanceMap[r.stance] || r.stance) : (stMap[r.stance] || r.stance)}</span></div><div class="num"><span>${startYear}<b>${num(b[0])}</b></span><span>${endYear}<b>${num(b[last])}</b></span><span>置信度<b>${num(r.confidence, 0)}%</b></span></div><div class="small">${r.branch === 'co2' ? `${startYear} 区间（低碳价 → 高碳价）` : `${startYear} 区间`} ${num(lo[0])} – ${num(hi[0])} · ${endYear} 区间 ${num(lo[last])} – ${num(hi[last])}</div><p class="thesis">${r.thesis || ''}</p></div>`;
+  }).join('');
+
+  const baseline = (data.result && data.result.baseline) || {};
+  const cards = [];
+  if (baseline.fuel?.vlsfo) cards.push(['VLSFO 历史最新', '$' + num(baseline.fuel.vlsfo.latest, 1) + '/t', '均值 $' + num(baseline.fuel.vlsfo.mean, 1)]);
+  if (baseline.carbon) cards.push(['EUA 历史最新', '€' + num(baseline.carbon.latest, 2) + '/t', '均值 €' + num(baseline.carbon.mean, 2)]);
+  if (baseline.container) cards.push(['SCFI 上海–欧洲', '$' + num(baseline.container.latest, 0) + '/TEU', '均值 $' + num(baseline.container.mean, 0)]);
+  $('baseline').innerHTML = cards.map(([l, v, h]) => `<div class="card"><div class="role">${l}</div><div class="name" style="font-family:ui-monospace,monospace;font-size:18px">${v}</div><div class="small">${h}</div></div>`).join('') || '<div class="card">本轮未返回历史基准</div>';
+}
+
+$('chatSend').onclick = applyChat;
+$('chatInput').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); applyChat(); }
+});
+document.querySelectorAll('[data-example]').forEach((button) => {
+  button.onclick = () => { $('chatInput').value = button.dataset.example; applyChat(); };
+});
+$('start').onclick = start;
+$('download').onclick = () => {
+  if (!lastData) return;
+  const blob = new Blob([JSON.stringify(lastData, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `shipping-fuel-live-${runId}.json`; a.click(); URL.revokeObjectURL(a.href);
+};
+$('exportTable').onclick = () => {
+  if (!lastData) return;
+  const startYear = Number(lastConfig?.startYear) || parseInt($('startYearInput').value, 10) || 2027;
+  const endYear = Number(lastConfig?.endYear) || parseInt($('endYearInput').value, 10) || 2036;
+  const route = lastConfig?.route || $('routeInput').value.trim() || '上海–鹿特丹';
+  const results = (lastData.result && lastData.result.results) || [];
+  const esc = (value) => `"${String(value).replaceAll('"', '""')}"`;
+  const lines = [['链', '专家', '年份', '基准', '悲观', '乐观', '单位'].join(',')];
+  const fuelIds = [...new Set(results.filter((r) => r.branch === 'fuel').map((r) => r.fuelId || 'F1'))];
+  const groups = [
+    ...fuelIds.map((fuelId) => ({ branch: 'fuel', fuelId, label: `${FUEL_NAMES[fuelId] || fuelId} 价格`, experts: results.filter((r) => r.branch === 'fuel' && (r.fuelId || 'F1') === fuelId) })),
+    { branch: 'co2', label: 'EUA 碳价', experts: results.filter((r) => r.branch === 'co2') },
+    { branch: 'container', label: `${route} $/TEU`, experts: results.filter((r) => r.branch === 'container') },
+  ].filter((group) => group.experts.length);
+  for (const group of groups) {
+    for (let i = 0; i <= endYear - startYear; i += 1) {
+      const avg = (mode) => group.experts.reduce((sum, r) => sum + Number(r.annual?.[mode]?.[i] || 0), 0) / group.experts.length;
+      lines.push([esc(group.label), esc('共识'), startYear + i, avg('base').toFixed(1), avg('bear').toFixed(1), avg('bull').toFixed(1), branchUnit[group.branch]].join(','));
+    }
+  }
+  for (const r of results) {
+    const b = r.annual?.base || []; const lo = r.annual?.bear || []; const hi = r.annual?.bull || [];
+    const label = r.branch === 'fuel' ? `${FUEL_NAMES[r.fuelId] || 'VLSFO'} 价格` : r.branch === 'co2' ? 'EUA 碳价' : `${route} $/TEU`;
+    for (let i = 0; i <= endYear - startYear; i += 1) {
+      lines.push([esc(label), esc(`${roleName[r.role] || r.role}`), startYear + i, esc(num(b[i])), esc(num(lo[i])), esc(num(hi[i])), branchUnit[r.branch]].join(','));
+    }
+  }
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `shipping-fuel-${startYear}-${endYear}-${runId}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+$('copy').onclick = async () => {
+  const url = location.origin + '/?key=' + encodeURIComponent(key) + '&run=' + encodeURIComponent(runId);
+  try { await navigator.clipboard.writeText(url); $('detail').textContent = '结果链接已复制'; }
+  catch { prompt('复制结果链接', url); }
+};
+$('keyLabel').textContent = key ? key.slice(0, 4) + '****' : '缺失';
+if (!key) { setState('error'); showError('缺少访问码：请使用带 ?key=... 的完整分享链接打开。'); $('start').disabled = true; }
+else if (runId) { $('start').disabled = true; setState('running'); $('detail').textContent = '加载已有评估结果…'; poll(); }
+</script>
+</body>
+</html>
